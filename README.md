@@ -1,3 +1,5 @@
+![Maestro — Torne-se o Maestro da Sua Orquestra de IAs](assets/maestro-banner.png)
+
 # Maestro — Torne-se o Maestro da Sua Orquestra de IAs
 
 > *"Como é que dez vezes por dia eu leio que Steve Jobs é um gênio? O que você faz?"*
@@ -7,7 +9,7 @@
 
 Você não precisa ser o melhor "músico" em cada tarefa isolada para construir coisas extraordinárias com Inteligência Artificial. **Você precisa ser o maestro.**
 
-O **Maestro** é o primeiro projeto **código aberto da Mestral**: um método simples, auditável e sem servidor em nuvem para **planejar, decidir e orquestrar agentes de IA com automações reais** usando apenas **3 arquivos Markdown** na pasta do seu projeto.
+O **Maestro** é o primeiro projeto **código aberto da Mestral**: um método simples, auditável e sem servidor em nuvem para **planejar, decidir e orquestrar agentes de IA com automações reais** usando apenas **arquivos Markdown legíveis** na pasta do seu projeto — funcionando com **Antigravity, Codex, Claude Code, Cursor, Gemini CLI ou qualquer outra IA**.
 
 ---
 
@@ -19,21 +21,23 @@ A maioria das frustrações com IA acontece por três erros:
 2. **Confiar só na memória do chat (*Context Rot*):** conversas longas ficam lentas, caras e fazem a IA esquecer decisões do começo.
 3. **Misturar autonomia com risco:** deixar uma IA rodar sozinha algo irreversível (deploy, DNS, pagamento, exclusão de banco) sem trava humana.
 
-O **Maestro** resolve os três com **3 arquivos em disco + travas determinísticas no código**.
+O **Maestro** resolve os três com **constituição + 3 arquivos em disco + travas determinísticas no código**.
 
 ---
 
-## Os 3 arquivos da sua orquestra
+## Os arquivos da sua orquestra
 
-Cada projeto guarda apenas **3 arquivos legíveis** na própria raiz:
+Cada projeto guarda apenas **arquivos legíveis** na própria raiz:
 
 | Arquivo | Papel | O que fica nele |
 | --- | --- | --- |
-| **`PLANO.md`** | **Contrato** | Objetivo, critério de pronto, **o que fica fora**, riscos, `Status: rascunho \| aprovado`, `Modo contínuo` e `Limite seguido`. |
+| **`AGENTS.md`** | **Constituição** | Regras lidas automaticamente por Codex, Claude Code (`CLAUDE.md` aponta para ele), Antigravity, Cursor e outros agentes. |
+| **`PLANO.md`** | **Contrato** | Objetivo, critério de pronto, **o que fica fora**, revisão *"Meu Desenvolvedor"*, `Status: rascunho \| aprovado`, `Modo contínuo` e `Limite seguido`. |
 | **`ESTADO.md`** | **Memória ativa** | Onde paramos, decisões vigentes, bloqueios que dependem de você e contador da rodada contínua. |
 | **`FILA.md`** | **Partitura** | Lista curta de tarefas marcadas por quem executa: `[AUTO]`, `[REVISAO]`, `[NAVEGADOR]` ou `[HUMANO]` (com `[L1]` para ações irreversíveis). |
+| **`FILA-HISTORICO.md`** | **Arquivo morto** | Criado ao compactar tarefas `[x]` antigas (`> 20`), preservando **100% da história** fora da janela ativa da IA. |
 
-Quando a `FILA.md` acumula muitas tarefas concluídas (`> 20`), o compactador arquiva as antigas em **`FILA-HISTORICO.md`** — preservando **100% da história** sem poluir a memória ativa da IA.
+👉 **Veja um exemplo real preenchido:** [`examples/exemplo-completo/`](examples/exemplo-completo/) (*Site da Clínica Aurora* — com plano aprovado, bloqueio humano, QA de navegador encontrando erro real e tarefa de correção pronta).
 
 ---
 
@@ -44,10 +48,11 @@ flowchart LR
     M["Maestro (Você)\nL1 / L2"] -->|"/orquestrar plano"| P["PLANO.md\n(descobrir → desenhar → fatiar)"]
     P -->|"Revisão 'Meu Desenvolvedor'\n+ Aprovação humana"| OK["Status: aprovado"]
     OK --> F["FILA.md + ESTADO.md"]
+    AG["AGENTS.md\n(Constituição)"] -.->|"lido por todos"| C
     F --> C["Kernel determinístico\n(trava 45 min, limite, 2 falhas)"]
     C -->|"[AUTO] · L4"| A1["Agente Executor\n(código + testes reais)"]
     C -->|"[REVISAO] · L3"| A2["Segunda IA\n(revisão independente)"]
-    C -->|"[NAVEGADOR] · L3"| A3["Agente de Navegador\n(JSON pedido → retorno)"]
+    C -->|"[NAVEGADOR] · L3"| A3["Agente de Navegador\n(pedido → retorno JSON)"]
     C -->|"[HUMANO] · L1/L2"| M
     A1 -->|"prova real → [x]"| F
     A3 -->|"retorno-*.json"| F
@@ -70,51 +75,111 @@ A autonomia pertence a **cada ação**, não à IA inteira:
 
 ### 3. Orquestrar (automações seguras no código, não só no prompt)
 Veja o guia completo em [docs/ORQUESTRACAO.md](docs/ORQUESTRACAO.md):
-- **Comandos unificados:**
-  - `/orquestrar plano` — cria, revisa e aprova o `PLANO.md`
-  - `/orquestrar inicio` — executa respeitando o `Modo contínuo` do projeto (`1` tarefa por padrão)
-  - `/orquestrar auto` — encadeia até **`5`** tarefas `[AUTO]` seguidas
-  - `/orquestrar auto N` — encadeia até **`N`** tarefas `[AUTO]` seguidas (`1` a `20`)
-  - `/fila` — consulta, prioriza, ajusta e sincroniza retornos
 - **Automação periódica (ex.: cron a cada 10 min):** varre seus projetos aprovados, checa retornos JSON, respeita a trava anti-reinício de `45 min` e executa sem repetir tarefas já iniciadas.
-- **Ponte assíncrona entre agentes (zero acoplamento):** um agente escreve `pedido-<ref>.json` numa pasta compartilhada; o agente de navegador coleta, executa (respeitando paradas humanas) e grava `retorno-<ref>.json`.
+- **Ponte assíncrona entre agentes (`pedido → retorno`):** veja exemplos reais em [`templates/pedido-exemplo.json`](templates/pedido-exemplo.json) e [`templates/retorno-exemplo.json`](templates/retorno-exemplo.json).
+- **Compactação contra *Context Rot*:** quando `FILA.md` passa de `20` concluídas ou `ESTADO.md` passa de `15 KB`, arquive sem perder nenhuma linha.
 
 ---
 
-## Como começar em 1 minuto
+## Passo 1 — Inicializar na pasta do seu projeto (1 minuto)
 
 Requisitos: **Python 3.10+** (zero dependências externas, 100% stdlib).
 
 ```bash
-# 1. Inicialize os 3 arquivos na pasta do seu projeto
-python3 scripts/maestro.py init /caminho/do/seu-projeto
+# Clone este repositório uma vez
+git clone https://github.com/mestral-ai/maestro.git
 
-# 2. Veja o status da orquestra (plano, travas, riscos L1 e tamanho dos .md)
-python3 scripts/maestro.py status /caminho/do/seu-projeto
+# Crie AGENTS.md, CLAUDE.md, PLANO.md, ESTADO.md e FILA.md no seu projeto
+python3 maestro/scripts/maestro.py init /caminho/do/seu-projeto
 
-# 3. Cheque o portão de segurança antes de encadear outra tarefa [AUTO]
-python3 scripts/maestro.py gate /caminho/do/seu-projeto
+# Veja o status da orquestra (plano, travas, riscos L1 e tamanho dos .md)
+python3 maestro/scripts/maestro.py status /caminho/do/seu-projeto
 
-# 4. Arquive tarefas concluídas antigas sem perder nenhuma linha
-python3 scripts/maestro.py compactar /caminho/do/seu-projeto --manter 10
+# Cheque o portão de segurança antes de encadear outra tarefa [AUTO]
+python3 maestro/scripts/maestro.py gate /caminho/do/seu-projeto
+
+# Arquive tarefas concluídas antigas sem perder nenhuma linha
+python3 maestro/scripts/maestro.py compactar /caminho/do/seu-projeto --manter 10
 ```
+
+---
+
+## Passo 2 — Como começar com sua IA favorita
+
+### Com **Antigravity**
+Ele lê `AGENTS.md` automaticamente. Se você usar o plugin de comandos `/`:
+- **`/orquestrar plano`** — cria, faz revisão *"Meu Desenvolvedor"* e aprova o `PLANO.md`
+- **`/orquestrar inicio`** — executa respeitando `Modo contínuo` (`1` tarefa por padrão)
+- **`/orquestrar auto`** — encadeia até **`5`** tarefas `[AUTO]` seguidas
+- **`/orquestrar auto N`** — encadeia até **`N`** tarefas `[AUTO]` seguidas (`1` a `20`)
+- **`/fila`** — consulta, prioriza, ajusta e sincroniza retornos
+
+Sem plugin? Basta colar o mesmo prompt universal abaixo.
+
+### Com **Claude Code**
+O `templates/CLAUDE.md` já aponta o Claude Code direto para `AGENTS.md`, `PLANO.md`, `ESTADO.md` e `FILA.md`. Abra o terminal na pasta do projeto e envie:
+
+```text
+Leia AGENTS.md, PLANO.md, ESTADO.md e FILA.md.
+Se PLANO.md não estiver com "Status: aprovado", me faça até 5 perguntas objetivas,
+revise riscos irreversíveis [L1] e aguarde minha aprovação antes de editar código.
+Se já estiver aprovado, reserve o próximo item [AUTO] com [~] [EM_ANDAMENTO YYYY-MM-DD HH:MM],
+execute, rode os testes reais, mova para [x] com a prova e atualize ESTADO.md.
+```
+
+### Com **Codex (OpenAI / ChatGPT)**
+O Codex lê `AGENTS.md` na raiz do projeto automaticamente. Abra a sessão na pasta e envie:
+
+```text
+Siga as regras de AGENTS.md.
+Para planejar: analise o repositório e atualize PLANO.md (Status: rascunho) com escopo,
+não-objetivos e riscos [L1], depois pare para minha aprovação.
+Para executar (somente com Status: aprovado): execute a próxima tarefa [AUTO] livre
+da FILA.md, marque [~] [EM_ANDAMENTO YYYY-MM-DD HH:MM] antes, comprove com testes reais,
+atualize ESTADO.md e pare antes de qualquer ação [HUMANO] / [L1].
+```
+
+*(Dica: mesmo em projetos liderados por outra IA, o Codex é excelente para itens **`[REVISAO]`** — abrir sessão limpa e fazer a revisão adversarial `"Meu Desenvolvedor"`.)*
+
+### Com **Cursor, Windsurf, Gemini CLI ou qualquer outro agente**
+Todos funcionam com o mesmo trio `PLANO.md` + `ESTADO.md` + `FILA.md` + `AGENTS.md`:
+
+```text
+Antes de fazer qualquer alteração, leia AGENTS.md, PLANO.md, ESTADO.md e FILA.md.
+Respeite a trava de PLANO.md aprovado, a trava de 45 min para [~] [EM_ANDAMENTO ...],
+comprove cada tarefa [AUTO] com testes/build reais e nunca execute itens [HUMANO]/[L1]
+sem minha confirmação explícita.
+```
+
+---
 
 ## Estrutura do repositório
 
 ```text
 maestro/
 ├── README.md
-├── LICENSE                  # MIT
-├── SECURITY.md              # Nunca commitar segredos, tokens ou dados privados
+├── LICENSE                       # MIT
+├── SECURITY.md                   # Nunca commitar segredos, tokens ou dados privados
+├── assets/
+│   └── maestro-banner.png        # Capa oficial do projeto
 ├── docs/
-│   ├── ORQUESTRACAO.md      # Arquitetura completa com automações e travas
-│   └── CONTRIBUINDO.md      # Como propor melhorias simples e verificáveis
+│   ├── ORQUESTRACAO.md           # Arquitetura completa com automações e travas
+│   └── CONTRIBUINDO.md           # Como propor melhorias simples e verificáveis
 ├── templates/
-│   ├── PLANO.md             # Molde de contrato com Modo contínuo e Limite seguido
-│   ├── ESTADO.md            # Molde de memória ativa e bloqueios
-│   └── FILA.md              # Molde de fila com tags e risco [L1]
+│   ├── AGENTS.md                 # Constituição universal para qualquer IA
+│   ├── CLAUDE.md                 # Atalho direto para Claude Code
+│   ├── PLANO.md                  # Molde de contrato com Modo contínuo e Limite seguido
+│   ├── ESTADO.md                 # Molde de memória ativa e bloqueios
+│   ├── FILA.md                   # Molde de fila com tags e risco [L1]
+│   ├── pedido-exemplo.json       # Exemplo de pedido para agente de navegador
+│   └── retorno-exemplo.json      # Exemplo de retorno (status: concluido|erro|precisa_humano)
+├── examples/
+│   └── exemplo-completo/         # Projeto fictício preenchido (Clínica Aurora)
+│       ├── PLANO.md
+│       ├── ESTADO.md
+│       └── FILA.md
 └── scripts/
-    └── maestro.py           # CLI stdlib puro (init, status, gate, compactar)
+    └── maestro.py                # CLI stdlib puro (init, status, gate, compactar)
 ```
 
 ## Segurança e privacidade

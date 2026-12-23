@@ -1,0 +1,17 @@
+{
+  "versao": 1,
+  "ref": "meu-projeto-qa-home",
+  "projeto": "Meu Projeto",
+  "pasta": "/caminho/absoluto/do/projeto",
+  "tipo": "qa_navegador",
+  "pedido": "Abrir a home e o formulário principal no navegador, testar envio com campos opcionais em branco, anotar a mensagem exata de erro (se houver) e gravar retorno-meu-projeto-qa-home.json.",
+  "arquivo_retorno": "retorno-meu-projeto-qa-home.json",
+  "formato_retorno": {
+    "ref": "meu-projeto-qa-home",
+    "status": "concluido | erro | precisa_humano",
+    "resposta": "<resumo objetivo por tela e erro literal>",
+    "pendencia_humana": "<vazio ou o que precisar do humano>",
+    "atualizado_em": "<ISO-8601>"
+  },
+  "criado_em": "2026-12-23T18:00:00-03:00"
+}

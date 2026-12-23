@@ -136,14 +136,14 @@ def inspect_project(project: Path) -> dict:
 
 def cmd_init(project: Path) -> int:
     project.mkdir(parents=True, exist_ok=True)
-    for fname in ("PLANO.md", "ESTADO.md", "FILA.md"):
+    for fname in ("AGENTS.md", "CLAUDE.md", "PLANO.md", "ESTADO.md", "FILA.md"):
         dst = project / fname
         if dst.exists():
             print(f"Mantido (já existe): {dst}")
         else:
             shutil.copyfile(TEMPLATES_DIR / fname, dst)
             print(f"Criado: {dst}")
-    print("\nPróximo passo: preencha PLANO.md e mude para 'Status: aprovado' quando revisar.")
+    print("\nPróximo passo: abra sua IA na pasta, preencha PLANO.md e mude para 'Status: aprovado' quando revisar.")
     return 0
 
 

@@ -1,0 +1,7 @@
+{
+  "ref": "meu-projeto-qa-home",
+  "status": "erro",
+  "resposta": "Home carregou OK em desktop e mobile. No formulário /contato, deixar o campo opcional 'email' em branco retorna erro na tela: 'Verifique os campos obrigatórios do formulário.'",
+  "pendencia_humana": "",
+  "atualizado_em": "2026-12-23T18:15:00-03:00"
+}
