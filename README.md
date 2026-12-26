@@ -81,26 +81,31 @@ Veja o guia completo em [docs/ORQUESTRACAO.md](docs/ORQUESTRACAO.md):
 
 ---
 
-## Passo 1 — Inicializar na pasta do seu projeto (1 minuto)
+## Passo 1 — Instalar o Maestro
 
-Requisitos: **Python 3.10+** (zero dependências externas, 100% stdlib).
+Use Python 3.10 ou superior. O instalador roda localmente, sem privilégios de administrador ou dependências externas.
 
 ```bash
-# Clone este repositório uma vez
 git clone https://github.com/mestral-ai/maestro.git
-
-# Crie AGENTS.md, CLAUDE.md, PLANO.md, ESTADO.md e FILA.md no seu projeto
-python3 maestro/scripts/maestro.py init /caminho/do/seu-projeto
-
-# Veja o status da orquestra (plano, travas, riscos L1 e tamanho dos .md)
-python3 maestro/scripts/maestro.py status /caminho/do/seu-projeto
-
-# Cheque o portão de segurança antes de encadear outra tarefa [AUTO]
-python3 maestro/scripts/maestro.py gate /caminho/do/seu-projeto
-
-# Arquive tarefas concluídas antigas sem perder nenhuma linha
-python3 maestro/scripts/maestro.py compactar /caminho/do/seu-projeto --manter 10
+cd maestro
+python3 instalar.py
 ```
+
+Selecione uma ou mais IAs por nome ou número. Por exemplo, `1,2,3,4` escolhe GPT / Codex, Claude, Antigravity e Muse. Também há Gemini, Cursor, Copilot e Ollama. A seleção define a equipe em `AGENTS.md` nos novos projetos. O instalador não pede chaves, instala aplicativos de terceiros, conecta contas ou ativa automações.
+
+No macOS e Linux, use o caminho abaixo ou apenas `maestro` se `~/.local/bin` estiver no PATH. No Windows, use `py instalar.py` e execute `py "$HOME/.local/bin/maestro.pyz" init .` na pasta do projeto pelo PowerShell.
+
+```bash
+cd /caminho/do/seu-projeto
+~/.local/bin/maestro init .
+~/.local/bin/maestro status .
+~/.local/bin/maestro gate .
+~/.local/bin/maestro compactar . --manter 10
+```
+
+O comando `init` preserva arquivos existentes. Revise o plano antes de aprová-lo. Para configurar outra equipe, rode o instalador de novo. Em projetos existentes, ajuste a equipe diretamente no AGENTS.md.
+
+Para instalar sem perguntas, rode `python3 instalar.py --ias gpt,claude,antigravity,muse`. O argumento `--bin` seleciona outra pasta de instalação. A CLI original continua disponível em `python3 scripts/maestro.py init /caminho/do/projeto` a partir do repositório.
 
 ---
 
