@@ -7,7 +7,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 import stat
 from datetime import datetime
 from pathlib import Path
@@ -138,10 +137,11 @@ def cmd_init(project: Path) -> int:
     project.mkdir(parents=True, exist_ok=True)
     for fname in ("AGENTS.md", "CLAUDE.md", "PLANO.md", "ESTADO.md", "FILA.md"):
         dst = project / fname
-        if dst.exists():
+        if dst.exists() or dst.is_symlink():
             print(f"Mantido (já existe): {dst}")
         else:
-            shutil.copyfile(TEMPLATES_DIR / fname, dst)
+            with dst.open("xb") as file:
+                file.write((TEMPLATES_DIR / fname).read_bytes())
             print(f"Criado: {dst}")
     print("\nPróximo passo: abra sua IA na pasta, preencha PLANO.md e mude para 'Status: aprovado' quando revisar.")
     return 0
