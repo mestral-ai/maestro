@@ -12,4 +12,3 @@ Tags:
 - [ ] `[HUMANO]` `[L1]` Aprovar publicação final em produção
 
 ## Concluídas
-- [x] `[HUMANO]` Aprovar `PLANO.md` — _prova: início do projeto_
